@@ -8,6 +8,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
+import '../../features/doctor/presentation/doctor_attend_screen.dart';
 import '../../features/doctor/presentation/doctor_shell.dart';
 import '../../features/exams/presentation/send_exams_screen.dart';
 import '../../features/forms/presentation/form_response_screen.dart';
@@ -62,6 +63,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/doctor',
         builder: (_, __) => const DoctorShell(),
         routes: [
+          GoRoute(
+            path: 'attend',
+            builder: (_, state) => DoctorAttendScreen(
+              patientId: state.uri.queryParameters['patientId']!,
+              patientName:
+                  state.uri.queryParameters['patientName'] ?? 'Paciente',
+              appointmentId: state.uri.queryParameters['appointmentId'],
+            ),
+          ),
           GoRoute(
             path: 'attendances/:id',
             builder: (_, state) => AttendanceDetailScreen(

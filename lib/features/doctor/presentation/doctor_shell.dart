@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../shared/presentation/placeholder_tab.dart';
 import '../../shared/presentation/user_app_bar.dart';
 import 'doctor_attendances_screen.dart';
+import 'doctor_notes_screen.dart';
 import 'doctor_profile_screen.dart';
+import 'widgets/attend_patient_picker.dart';
 
 /// Casa do médico — navegação por abas (design: Agenda, Pacientes, Notas,
 /// Perfil). As notas ficam SÓ no dispositivo (ver README › privacidade).
@@ -29,6 +31,13 @@ class _DoctorShellState extends State<DoctorShell> {
     final (title, subtitle) = _titles[_index];
     return Scaffold(
       appBar: UserAppBar(title: title, subtitle: subtitle),
+      floatingActionButton: _index == 0
+          ? FloatingActionButton.extended(
+              onPressed: () => showAttendPatientPicker(context),
+              icon: const Icon(Icons.medical_services_outlined),
+              label: const Text('Atender'),
+            )
+          : null,
       body: IndexedStack(
         index: _index,
         children: const [
@@ -39,12 +48,7 @@ class _DoctorShellState extends State<DoctorShell> {
             description:
                 'Ficha do paciente, respostas dos formulários e histórico de dor.',
           ),
-          PlaceholderTab(
-            icon: Icons.lock_outline,
-            title: 'Notas privadas',
-            description:
-                'Anotações clínicas guardadas apenas neste aparelho, cifradas.',
-          ),
+          DoctorNotesScreen(),
           DoctorProfileScreen(),
         ],
       ),

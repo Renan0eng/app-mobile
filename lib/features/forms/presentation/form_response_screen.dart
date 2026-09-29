@@ -258,8 +258,17 @@ class _QuestionCard extends StatelessWidget {
           ],
         );
       case QuestionType.shortText:
+        return _TextField(
+          value: value,
+          onChanged: onChanged,
+          multiline: false,
+        );
       case QuestionType.paragraph:
-        return _TextField(value: value, onChanged: onChanged);
+        return _TextField(
+          value: value,
+          onChanged: onChanged,
+          multiline: true,
+        );
     }
   }
 
@@ -295,9 +304,14 @@ class _QuestionCard extends StatelessWidget {
 }
 
 class _TextField extends StatefulWidget {
-  const _TextField({required this.value, required this.onChanged});
+  const _TextField({
+    required this.value,
+    required this.onChanged,
+    required this.multiline,
+  });
   final dynamic value;
   final ValueChanged<dynamic> onChanged;
+  final bool multiline;
   @override
   State<_TextField> createState() => _TextFieldState();
 }
@@ -314,8 +328,8 @@ class _TextFieldState extends State<_TextField> {
   Widget build(BuildContext context) => AppTextField(
         controller: _c,
         label: 'Sua resposta',
-        maxLines: 4,
-        minLines: 2,
+        maxLines: widget.multiline ? 4 : 1,
+        minLines: widget.multiline ? 2 : 1,
         onChanged: widget.onChanged,
       );
 }

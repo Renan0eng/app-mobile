@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/response_utils.dart';
 import '../../../core/providers.dart';
 import '../domain/attendance.dart';
+import '../domain/prescription.dart';
 
 final attendancesRepositoryProvider = Provider<AttendancesRepository>(
   (ref) => AttendancesRepository(ref.watch(dioProvider)),
@@ -61,6 +62,55 @@ class AttendancesRepository {
     try {
       final res = await _dio.get<Map<String, dynamic>>('/attendances/$id');
       return Attendance.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Registra um atendimento (lado médico) — `POST /attendances`.
+  ///
+  /// [treatment] é o texto que o paciente lê ("descrição para você").
+  /// Notas privadas do médico NÃO entram aqui — ficam device-only e cifradas.
+  Future<Attendance> create({
+    required String patientId,
+    required String professionalId,
+    required DateTime attendanceDate,
+    String? appointmentId,
+    String? chiefComplaint,
+    String? diagnosis,
+    String? treatment,
+  }) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/attendances',
+        data: {
+          'patientId': patientId,
+          'professionalId': professionalId,
+          'attendanceDate': attendanceDate.toIso8601String(),
+          if (appointmentId != null) 'appointmentId': appointmentId,
+          if (chiefComplaint != null && chiefComplaint.isNotEmpty)
+            'chiefComplaint': chiefComplaint,
+          if (diagnosis != null && diagnosis.isNotEmpty) 'diagnosis': diagnosis,
+          if (treatment != null && treatment.isNotEmpty) 'treatment': treatment,
+        },
+      );
+      return Attendance.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Anexa uma prescrição ao atendimento — `POST /attendances/:id/prescriptions`.
+  Future<Prescription> createPrescription(
+    String attendanceId,
+    Prescription prescription,
+  ) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/attendances/$attendanceId/prescriptions',
+        data: prescription.toCreateJson(),
+      );
+      return Prescription.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

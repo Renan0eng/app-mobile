@@ -34,6 +34,33 @@ class ExamsRepository {
     }
   }
 
+  /// Médico solicita um ou mais exames ao paciente — `POST /exam-requests`.
+  /// Pode vincular ao atendimento de origem e ao retorno onde os resultados
+  /// devem ser entregues.
+  Future<void> requestExams({
+    required String patientId,
+    required List<ExamItemDraft> items,
+    String? attendanceId,
+    String? appointmentId,
+  }) async {
+    try {
+      await _dio.post('/exam-requests', data: {
+        'patientId': patientId,
+        if (attendanceId != null) 'attendanceId': attendanceId,
+        if (appointmentId != null) 'appointmentId': appointmentId,
+        'items': items
+            .map((e) => {
+                  'name': e.name,
+                  if (e.instructions != null && e.instructions!.isNotEmpty)
+                    'instructions': e.instructions,
+                })
+            .toList(),
+      });
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// Envia o resultado (URL do arquivo já enviado ao storage) de um exame.
   Future<void> sendResult({
     required String examRequestId,

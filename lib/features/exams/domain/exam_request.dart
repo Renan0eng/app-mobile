@@ -15,6 +15,15 @@ ExamStatus examStatusFrom(String? raw) {
   }
 }
 
+/// Item de exame que o médico está prestes a solicitar (ainda não persistido).
+/// Vira um `ExamItemDto` no corpo de `POST /exam-requests`.
+class ExamItemDraft {
+  const ExamItemDraft({required this.name, this.instructions});
+
+  final String name;
+  final String? instructions;
+}
+
 /// Exame solicitado pelo médico ao paciente (model `ExamRequest`).
 class ExamRequest {
   const ExamRequest({
